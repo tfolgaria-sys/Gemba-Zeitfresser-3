@@ -1,0 +1,74 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "gembaZeitfresser3Members": {
+      ".read": false,
+      ".write": false
+    },
+    "gemba_zeitfresser_3": {
+      "team": {
+        ".read": "auth != null && root.child('gembaZeitfresser3Members').child(auth.uid).val() === true",
+        ".write": "auth != null && root.child('gembaZeitfresser3Members').child(auth.uid).val() === true && newData.exists()",
+        ".validate": "newData.hasChildren(['revision', 'data'])",
+        "revision": {
+          ".validate": "newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+        },
+        "data": {
+          ".validate": "newData.hasChildren(['schema','settings','bingo'])",
+          "schema": {
+            ".validate": "newData.val() === 3"
+          },
+          "settings": {
+            ".validate": "newData.hasChildren(['goal','meetingDate'])",
+            "goal": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000000"
+            },
+            "meetingDate": {
+              ".validate": "newData.isString() && newData.val().length === 10"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "logs": {
+            "$index": {
+              ".validate": "newData.hasChildren(['id','taskDesc','status','savedMins','confirmed','archived']) && newData.child('id').isString() && newData.child('id').val().length <= 100 && newData.child('taskDesc').isString() && newData.child('taskDesc').val().length <= 180 && (newData.child('status').val() === 'offen' || newData.child('status').val() === 'arbeit' || newData.child('status').val() === 'geloest') && newData.child('savedMins').isNumber() && newData.child('savedMins').val() >= 0 && newData.child('savedMins').val() <= 1000000 && newData.child('confirmed').isBoolean() && newData.child('archived').isBoolean() && (newData.child('confirmed').val() === false || (newData.child('status').val() === 'geloest' && newData.child('actualMins').isNumber() && newData.child('actualMins').val() >= 0 && newData.child('actualMins').val() <= 1000000)) && newData.child('colleague').isString() && newData.child('colleague').val().length > 0 && newData.child('colleague').val().length <= 100 && (newData.child('decision').val() === 'offen' || newData.child('decision').val() === 'verbessern' || newData.child('decision').val() === 'spaeter' || newData.child('decision').val() === 'lassen')"
+            }
+          },
+          "bingo": {
+            "$index": {
+              ".validate": "newData.hasChildren(['id','done']) && newData.child('id').isString() && newData.child('done').isBoolean()"
+            }
+          },
+          "prints": {
+            "$index": {
+              ".validate": "newData.hasChildren(['id','text','checked']) && newData.child('id').isString() && newData.child('text').isString() && newData.child('text').val().length <= 300 && newData.child('checked').isBoolean()"
+            }
+          },
+          "votes": {
+            "$index": {
+              ".validate": "newData.hasChildren(['id','logId','date']) && newData.child('id').isString() && newData.child('logId').isString() && newData.child('date').isString()"
+            }
+          },
+          "$other": {
+            ".validate": false
+          },
+          "feedback": {
+            "$index": {
+              ".validate": "newData.hasChildren(['id','title','text','kind','status','date']) && newData.child('title').isString() && newData.child('title').val().length <= 160 && newData.child('text').isString() && newData.child('text').val().length <= 1600"
+            }
+          },
+          "history": {
+            "$index": {
+              ".validate": "newData.hasChildren(['id','logId','date','timestamp','title','kind','status','decision','confirmed']) && newData.child('logId').isString() && newData.child('title').isString()"
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

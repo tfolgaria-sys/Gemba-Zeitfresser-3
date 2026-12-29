@@ -1,0 +1,12 @@
+{
+  "id":"./",
+  "name":"GEMBA 2027 – Mission Zeitrettung",
+  "short_name":"GEMBA 3",
+  "lang":"de",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#f4f6fa",
+  "theme_color":"#f4f6fa",
+  "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

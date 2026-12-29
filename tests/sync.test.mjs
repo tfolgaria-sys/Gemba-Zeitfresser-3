@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {samples,defaults} from '../core.js';
+import {connectTeam} from '../sync.js';
+let server,connected=true;
+const snap=value=>({val:()=>structuredClone(value)});
+let listeners=new Map();
+const ref={once:async()=>snap(server),on:(k,f)=>{listeners.set('server',f);f(snap(server))},off:()=>listeners.delete('server'),
+ transaction:async fn=>{const next=fn(structuredClone(server));if(next===undefined)return {committed:false,snapshot:snap(server)};server=structuredClone(next);listeners.get('server')?.(snap(server));return {committed:true,snapshot:snap(server)}}};
+const connRef={on:(k,f)=>{listeners.set('conn',f);f(snap(connected))},off:()=>listeners.delete('conn')};
+let signed=false;
+const auth={setPersistence:async()=>{},signInWithEmailAndPassword:async()=>{signed=true;return {user:{uid:'test-user'}}},signOut:async()=>{signed=false},onAuthStateChanged:f=>{f({uid:'test-user'});return ()=>{}}};
+const app={auth:()=>auth,database:()=>({ref:p=>p==='.info/connected'?connRef:(assert.equal(p,'gemba_zeitfresser_3/team'),ref)})};
+globalThis.__GEMBA_TEST_SDK__=true;
+globalThis.firebase={apps:[app],app:()=>app,auth:{Auth:{Persistence:{NONE:'none'}}},database:{}};
+globalThis.window={firebase:globalThis.firebase};
+test('auth, isolated path, transaction, concurrent merge, offline and conflict handling (mock only)',async()=>{
+ server={revision:1,data:samples()};let received,conflicts=0;
+ const t=await connectTeam('fake@example.invalid','not-real',{status(){},receive:s=>received=s,conflict:()=>conflicts++,error:e=>{throw e}});
+ assert.equal(signed,true);assert.equal(t.state().logs.length,4);
+ let next=structuredClone(t.state());next.logs[0].details='Local edit';t.update(next);
+ server.data.logs[1].details='Remote edit';server.revision++;
+ await t.flush();
+ assert.equal(server.revision,3);assert.equal(server.data.logs[0].details,'Local edit');assert.equal(server.data.logs[1].details,'Remote edit');assert.equal(t.isDirty(),false);
+ connected=false;listeners.get('conn')(snap(false));
+ next=structuredClone(t.state());next.logs[0].details='Offline edit';t.update(next);await t.flush();
+ assert.equal(t.isDirty(),true);assert.equal(server.data.logs[0].details,'Local edit');
+ connected=true;listeners.get('conn')(snap(true));server.data.logs[0].details='Other conflicting edit';server.revision++;
+ await t.flush();assert.equal(conflicts,1);assert.equal(t.state().logs[0].details,'Offline edit');assert.equal(server.data.logs[0].details,'Other conflicting edit');
+ await t.reload();assert.equal(t.isDirty(),false);assert.equal(received.logs[0].details,'Other conflicting edit');
+ await t.close();assert.equal(signed,false);
+});
