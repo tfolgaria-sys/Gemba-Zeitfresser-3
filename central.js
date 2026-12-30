@@ -1,4 +1,4 @@
-import {esc as h,normalizeParticipant,uid,TODAY,formatDate,formatTime} from './core.js?v=3.1.1';
+import {esc as h,normalizeParticipant,uid,TODAY,formatDate,formatTime} from './core.js?v=3.1.2';
 const opt=(v,t,s)=>`<option value="${h(v)}" ${v===s?'selected':''}>${h(t)}</option>`;
 export function launchpad({mode,configured,admin,stats}){
  const tile=(a,icon,title,sub,cls='')=>`<button type="button" class="launch-tile ${cls}" data-action="${a}"><span class="launch-icon" aria-hidden="true">${icon}</span><span class="launch-text"><strong>${title}</strong><small>${sub}</small></span><span class="launch-arrow" aria-hidden="true">›</span></button>`;

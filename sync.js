@@ -1,5 +1,5 @@
-import {defaults,normalize,mergeThree,normalizeParticipant,normalizeParticipants} from './core.js?v=3.1.1';
-import {FIREBASE_CONFIG} from './firebase-config.js?v=3.1.1';
+import {defaults,normalize,mergeThree,normalizeParticipant,normalizeParticipants} from './core.js?v=3.1.2';
+import {FIREBASE_CONFIG} from './firebase-config.js?v=3.1.2';
 // A separate Firebase project is mandatory for this new repository.
 const CONFIG=FIREBASE_CONFIG;
 const PATH='gemba_zeitfresser_3/team';

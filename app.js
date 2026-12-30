@@ -1,7 +1,7 @@
-import {STATUS,CATEGORIES,TODAY,uid,esc as h,defaults,normalize,calculate,stats,formatTime,formatDate,mergeImport,csv,samples,DECISIONS,FEEDBACK_STATUS,validPerson,pursued,PUBLIC_URL,recordChanges,decisionPatch,weekRange,normalizeParticipant} from './core.js?v=3.1.1';
-import {connectTeam,teamConfigured,TEAM_EMAIL} from './sync.js?v=3.1.1';
-import {helpView,decisionForm,historyView,feedbackView,feedbackEdit,moderationView,weeklyText,decisionPill,qrView} from './extras.js?v=3.1.1';
-import {launchpad,participantPicker,quickForm,quickEntry,rosterView,participantForm} from './central.js?v=3.1.1';
+import {STATUS,CATEGORIES,TODAY,uid,esc as h,defaults,normalize,calculate,stats,formatTime,formatDate,mergeImport,csv,samples,DECISIONS,FEEDBACK_STATUS,validPerson,pursued,PUBLIC_URL,recordChanges,decisionPatch,weekRange,normalizeParticipant} from './core.js?v=3.1.2';
+import {connectTeam,teamConfigured,TEAM_EMAIL} from './sync.js?v=3.1.2';
+import {helpView,decisionForm,historyView,feedbackView,feedbackEdit,moderationView,weeklyText,decisionPill,qrView} from './extras.js?v=3.1.2';
+import {launchpad,participantPicker,quickForm,quickEntry,rosterView,participantForm} from './central.js?v=3.1.2';
 const $=s=>document.querySelector(s),view=$('#view'),dialog=$('#dialog'),body=$('#dialog-body');
 const KEY='gemba-zf3-local',VOTER='gemba-zf3-voter';
 const titles={dashboard:'GEMBA-Zentrale',board:'Zeitfresser',meeting:'GEMBA-Runde',bingo:'KI-Bingo',library:'Schatzkiste',tools:'Vorlagen & Daten',help:'Anleitung',moderation:'Moderation',feedback:'Feedback',people:'Unser Team'};
@@ -111,7 +111,7 @@ function showLogin(admin=false){
 }
 function openQuick(done=false,person=null){openDialog(done?'Erledigtes GEMBA nachtragen':'Zeitfresser melden',quickForm(roster(),{done,person}))}
 function openPerson(person=null){if(!canManage())throw Error('Nur der Administrator kann die Namensliste bearbeiten.');personOriginal=person?structuredClone(person):null;openDialog(person?'Person bearbeiten':'Person hinzufügen',participantForm(person))}
-function openDialog(title,html){$('#dialog-title').textContent=title;body.innerHTML=html;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(!dialog.open)dialog.showModal()}
+function openDialog(title,html){$('#dialog-title').textContent=title;body.innerHTML=html;body.querySelectorAll('form').forEach(f=>f.setAttribute('method','dialog'));if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(!dialog.open)dialog.showModal()}
 function closeDialog(){if(dialog.open)dialog.close();editorId=null;editMode=null}
 dialog.addEventListener('close',()=>{editorId=null;editMode=null});
 const field=(label,name,value='',type='text',extra='')=>`<label>${label}<input type="${type}" name="${name}" value="${h(value??'')}" ${extra}></label>`;
@@ -212,18 +212,18 @@ async function savePerson(form){
  else {update(s=>{const i=s.participants.findIndex(p=>p.id===person.id);if(i>=0)s.participants[i]=person;else s.participants.push(person)});closeDialog();}
 }
 document.addEventListener('submit',async e=>{
- const f=e.target;if(!['edit-form','print-form','login-form','goal-form','decision-form','feedback-form','feedback-edit-form','quick-form','person-form'].includes(f.id))return;e.preventDefault();
+ const f=e.target,formId=f.getAttribute('id');e.preventDefault();if(!['edit-form','print-form','login-form','goal-form','decision-form','feedback-form','feedback-edit-form','quick-form','person-form'].includes(formId))return;
  try{
- if(f.id==='edit-form')saveEditor(f);
- if(f.id==='quick-form'){const entry=quickEntry(new FormData(f),roster());update(s=>s.logs.unshift(entry));closeDialog();if(entry.status==='geloest'){celebrate();toast('GEMBA nachgetragen! 🎉')}}
- if(f.id==='person-form'){const btn=f.querySelector('button[type=submit]');btn.disabled=true;try{await savePerson(f)}finally{btn.disabled=false}}
+ if(formId==='edit-form')saveEditor(f);
+ if(formId==='quick-form'){const entry=quickEntry(new FormData(f),roster());update(s=>s.logs.unshift(entry));closeDialog();if(entry.status==='geloest'){celebrate();toast('GEMBA nachgetragen! 🎉')}}
+ if(formId==='person-form'){const btn=f.querySelector('button[type=submit]');btn.disabled=true;try{await savePerson(f)}finally{btn.disabled=false}}
 
- if(f.id==='decision-form'){const fd=new FormData(f),l=byId(String(fd.get('logId')));if(!l||JSON.stringify(l)!==decisionOriginal)throw Error('Inzwischen geändert, bitte neu öffnen.');const next=decisionPatch(l,String(fd.get('decision')),String(fd.get('reason')||''),String(fd.get('reviewDate')||''));update(s=>{s.logs[s.logs.findIndex(v=>v.id===l.id)]=next});closeDialog();}
- if(f.id==='feedback-form'){const fd=new FormData(f);update(s=>s.feedback.push({id:uid(),date:TODAY(),kind:String(fd.get('kind')),title:String(fd.get('title')).trim(),text:String(fd.get('text')).trim(),status:'offen',response:''}));}
- if(f.id==='feedback-edit-form'){const fd=new FormData(f);update(s=>{const x=s.feedback.find(v=>v.id===fd.get('id'));if(x){x.status=String(fd.get('status'));x.response=String(fd.get('response')).trim()}});closeDialog();}
- if(f.id==='print-form'){const text=new FormData(f).get('text').trim();if(text)update(s=>s.prints.push({id:uid(),text,checked:false}))}
- if(f.id==='login-form'&&mode==='local')await login(f);
- if(f.id==='goal-form'){const n=Number(new FormData(f).get('goal'));if(n>0){closeDialog();update(s=>s.settings.goal=Math.round(n*60))}}
+ if(formId==='decision-form'){const fd=new FormData(f),l=byId(String(fd.get('logId')));if(!l||JSON.stringify(l)!==decisionOriginal)throw Error('Inzwischen geändert, bitte neu öffnen.');const next=decisionPatch(l,String(fd.get('decision')),String(fd.get('reason')||''),String(fd.get('reviewDate')||''));update(s=>{s.logs[s.logs.findIndex(v=>v.id===l.id)]=next});closeDialog();}
+ if(formId==='feedback-form'){const fd=new FormData(f);update(s=>s.feedback.push({id:uid(),date:TODAY(),kind:String(fd.get('kind')),title:String(fd.get('title')).trim(),text:String(fd.get('text')).trim(),status:'offen',response:''}));}
+ if(formId==='feedback-edit-form'){const fd=new FormData(f);update(s=>{const x=s.feedback.find(v=>v.id===fd.get('id'));if(x){x.status=String(fd.get('status'));x.response=String(fd.get('response')).trim()}});closeDialog();}
+ if(formId==='print-form'){const text=new FormData(f).get('text').trim();if(text)update(s=>s.prints.push({id:uid(),text,checked:false}))}
+ if(formId==='login-form'&&mode==='local')await login(f);
+ if(formId==='goal-form'){const n=Number(new FormData(f).get('goal'));if(n>0){closeDialog();update(s=>s.settings.goal=Math.round(n*60))}}
  }catch(err){const el=$('#decision-error')||$('#edit-error')||$('#quick-error')||$('#person-error');if(el)el.textContent=err.message;else toast('Aktion nicht möglich: '+err.message)}
 });
 document.addEventListener('input',e=>{

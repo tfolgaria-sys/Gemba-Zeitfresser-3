@@ -4,7 +4,7 @@ import {samples} from '../core.js';
 // Minimal DOM harness intentionally checks JS rendering, not real browser layout.
 const events={};
 const els=new Map();
-const make=()=>({innerHTML:'',textContent:'',className:'',dataset:{},isConnected:true,addEventListener(){},setAttribute(){},removeAttribute(){},contains(){return false},focus(){},showModal(){this.open=true},close(){this.open=false}});
+const make=()=>({innerHTML:'',textContent:'',className:'',dataset:{},isConnected:true,addEventListener(){},setAttribute(){},removeAttribute(){},querySelectorAll(){return []},contains(){return false},focus(){},showModal(){this.open=true},close(){this.open=false}});
 for(const sel of ['#view','#dialog','#dialog-body','#page-title','#sync-pill','#notice','#toast','#celebration','#printSheet','#import-file','#dialog-title'])els.set(sel,make());
 globalThis.document={querySelector:s=>els.get(s)||null,querySelectorAll:()=>[],getElementById:()=>null,addEventListener:(k,fn)=>events['doc:'+k]=fn,activeElement:null};
 const data=samples();data.logs[0].taskDesc='<img onerror=alert(1)> Test';data.logs[0].kiSolution='<script>bad()</script>';
@@ -23,3 +23,14 @@ test('bingo auto category counted',()=>assert.match(route('bingo'),/1 \/ 12 gesc
 test('meeting agenda excludes already-solved unplanned task',()=>assert.doesNotMatch(route('meeting'),/onerror=alert/));
 test('tools offer backup and login without automatic network',()=>{const html=route('tools');assert.match(html,/JSON sichern/);assert.match(html,/Mit Team-Passwort anmelden/);assert.equal(localMap.get('gemba-zf3-local'),JSON.stringify(data))});
 test('new entry form opens and supports quick input',async()=>{await events['doc:click']({target:{closest:()=>({dataset:{action:'new'},disabled:false})}});assert.equal(els.get('#dialog').open,true);assert.match(els.get('#dialog-body').innerHTML,/name="taskDesc"/);assert.match(els.get('#dialog-body').innerHTML,/name="actualMins"/)});
+
+test('person form handles hidden id input without navigation',async()=>{
+ route('people');const NativeFormData=globalThis.FormData;
+ const data=new NativeFormData();data.set('name','Fiktive Kollegin');data.set('site','Mannheim');data.set('active','on');
+ const button={disabled:false};const form={id:{value:''},getAttribute:key=>key==='id'?'person-form':null,querySelector:()=>button};
+ let prevented=false;
+ globalThis.FormData=class {constructor(){return data}};
+ try{await events['doc:submit']({target:form,preventDefault:()=>{prevented=true}})}
+ finally{globalThis.FormData=NativeFormData}
+ assert.equal(prevented,true);assert.match(route('people'),/Fiktive Kollegin/);
+});

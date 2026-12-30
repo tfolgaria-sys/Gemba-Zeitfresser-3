@@ -1,5 +1,5 @@
-const CACHE='gemba-zf3-3.1-2';
-const ASSETS=['./','./index.html','./styles.css?v=3.1.1','./app.js?v=3.1.1','./core.js?v=3.1.1','./sync.js?v=3.1.1','./firebase-config.js?v=3.1.1','./extras.js?v=3.1.1','./central.js?v=3.1.1','./qr.svg','./manifest.webmanifest','./icon.svg'];
+const CACHE='gemba-zf3-3.1-3';
+const ASSETS=['./','./index.html','./styles.css?v=3.1.2','./app.js?v=3.1.2','./core.js?v=3.1.2','./sync.js?v=3.1.2','./firebase-config.js?v=3.1.2','./extras.js?v=3.1.2','./central.js?v=3.1.2','./qr.svg','./manifest.webmanifest','./icon.svg'];
 const urls=new Set(ASSETS.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(p=>new Request(p,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('gemba-zf3-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));

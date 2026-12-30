@@ -1,4 +1,4 @@
-import {DECISIONS,FEEDBACK_STATUS,STATUS,PUBLIC_URL,esc as h,formatTime,formatDate,weeklyReport,pursued} from './core.js?v=3.1.1';
+import {DECISIONS,FEEDBACK_STATUS,STATUS,PUBLIC_URL,esc as h,formatTime,formatDate,weeklyReport,pursued} from './core.js?v=3.1.2';
 const pill=(v,c='review')=>`<span class="pill ${c}">${h(v)}</span>`;
 const option=(v,t,s)=>`<option value="${h(v)}" ${v===s?'selected':''}>${h(t)}</option>`;
 export const decisionPill=l=>pill(DECISIONS[l.decision]||DECISIONS.offen,l.decision==='lassen'?'parked':l.decision==='spaeter'?'work':l.decision==='verbessern'?'solved':'review');
