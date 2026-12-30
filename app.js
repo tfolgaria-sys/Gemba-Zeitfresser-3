@@ -1,7 +1,7 @@
-import {STATUS,CATEGORIES,TODAY,uid,esc as h,defaults,normalize,calculate,stats,formatTime,formatDate,mergeImport,csv,samples,DECISIONS,FEEDBACK_STATUS,validPerson,pursued,PUBLIC_URL,recordChanges,decisionPatch,weekRange,normalizeParticipant} from './core.js';
-import {connectTeam,teamConfigured,TEAM_EMAIL} from './sync.js';
-import {helpView,decisionForm,historyView,feedbackView,feedbackEdit,moderationView,weeklyText,decisionPill,qrView} from './extras.js';
-import {launchpad,participantPicker,quickForm,quickEntry,rosterView,participantForm} from './central.js';
+import {STATUS,CATEGORIES,TODAY,uid,esc as h,defaults,normalize,calculate,stats,formatTime,formatDate,mergeImport,csv,samples,DECISIONS,FEEDBACK_STATUS,validPerson,pursued,PUBLIC_URL,recordChanges,decisionPatch,weekRange,normalizeParticipant} from './core.js?v=3.1.1';
+import {connectTeam,teamConfigured,TEAM_EMAIL} from './sync.js?v=3.1.1';
+import {helpView,decisionForm,historyView,feedbackView,feedbackEdit,moderationView,weeklyText,decisionPill,qrView} from './extras.js?v=3.1.1';
+import {launchpad,participantPicker,quickForm,quickEntry,rosterView,participantForm} from './central.js?v=3.1.1';
 const $=s=>document.querySelector(s),view=$('#view'),dialog=$('#dialog'),body=$('#dialog-body');
 const KEY='gemba-zf3-local',VOTER='gemba-zf3-voter';
 const titles={dashboard:'GEMBA-Zentrale',board:'Zeitfresser',meeting:'GEMBA-Runde',bingo:'KI-Bingo',library:'Schatzkiste',tools:'Vorlagen & Daten',help:'Anleitung',moderation:'Moderation',feedback:'Feedback',people:'Unser Team'};

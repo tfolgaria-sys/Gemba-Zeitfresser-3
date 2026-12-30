@@ -45,6 +45,8 @@ Lokale Daten werden nicht automatisch hochgeladen. Die Namensliste wird getrennt
 
 ## Test
 
+Beim Update von älteren PWA-Versionen werden JS- und CSS-Module versioniert geladen; der Service Worker aktualisiert die App-Shell, ohne einen laufenden Tab automatisch neu zu laden.
+
 `node --test tests/*.test.mjs`: Unit-, Render- und Mock-Sync-Tests; keine tatsächliche Firebase-Verbindung. Optional `python tests/browser_test.py` mit Playwright und Chromium, bei laufendem lokalem Server. PWA und echte Teamkonfiguration separat auf Zielgeräten prüfen.
 
 ## Veröffentlichung
