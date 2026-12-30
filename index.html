@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
-<title>GEMBA 3.0 · Mission Zeitrettung</title>
+<title>GEMBA 3.1 · GEMBA-Zentrale</title>
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -17,8 +17,9 @@
  <a href="#dashboard" class="brand"><span class="brand-icon" aria-hidden="true">⚡</span><span>GEMBA <b>2027</b><small>Mission Zeitrettung</small></span></a>
  <div class="workspace">ABTEILUNG 31 <small>Gemeinsam Zeit gewinnen</small></div>
  <nav id="nav" aria-label="Hauptnavigation">
-   <a href="#dashboard" data-view="dashboard"><span aria-hidden="true">⌂</span> Übersicht</a>
+   <a href="#dashboard" data-view="dashboard"><span aria-hidden="true">⌂</span> Zentrale</a>
    <a href="#board" data-view="board"><span aria-hidden="true">▤</span> Zeitfresser</a>
+   <a href="#people" data-view="people"><span aria-hidden="true">♟</span> Unser Team</a>
    <a href="#meeting" data-view="meeting"><span aria-hidden="true">◉</span> GEMBA-Runde</a>
    <a href="#bingo" data-view="bingo"><span aria-hidden="true">▦</span> KI-Bingo</a>
    <a href="#library" data-view="library"><span aria-hidden="true">◇</span> Schatzkiste</a>
@@ -28,18 +29,19 @@
    <a href="#tools" data-view="tools"><span aria-hidden="true">▧</span> Vorlagen &amp; Daten</a>
  </nav>
  <div class="sidebar-bottom">
- <span class="version">Version 3.0</span>
+ <span class="version">Version 3.1</span>
  <p>Wir jagen Zeitfresser.<br>Wir teilen Wissen.</p>
  </div>
 </aside>
 <div class="main-shell">
-<header class="topbar"><div><span class="eyebrow">GEMBA · ABTEILUNG 31</span><h1 id="page-title">Übersicht</h1></div><div class="top-actions"><button class="sync-pill" id="sync-pill" data-action="tools">● Lokal</button><button class="primary" data-action="new">＋ <span> Zeitfresser melden</span></button></div></header>
+<header class="topbar"><div><span class="eyebrow">GEMBA · ABTEILUNG 31</span><h1 id="page-title">GEMBA-Zentrale</h1></div><div class="top-actions"><button class="sync-pill" id="sync-pill" data-action="tools">● Lokal</button><button class="primary" data-action="new">＋ <span> Zeitfresser melden</span></button></div></header>
 <main id="main" tabindex="-1">
  <div id="notice"></div>
  <section id="view" aria-labelledby="page-title"></section>
 </main>
 <footer>GEMBA 2027 · Für bessere Abläufe, nicht für individuelle Leistungskontrolle.</footer>
 </div></div>
+<div class="mobile-dock" role="navigation" aria-label="Schnellnavigation"><button data-view="dashboard" data-action="dashboard"><span aria-hidden="true">⌂</span>Start</button><button data-action="quick-new"><span aria-hidden="true">＋</span>Melden</button><button data-view="board" data-action="board"><span aria-hidden="true">▤</span>GEMBAs</button><button data-view="people" data-action="people"><span aria-hidden="true">♟</span>Team</button><button data-view="tools" data-action="tools"><span aria-hidden="true">☰</span>Daten</button></div>
 <dialog id="dialog" aria-labelledby="dialog-title">
  <div class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-btn" data-action="close" aria-label="Schließen">×</button></div>
  <div id="dialog-body"></div>

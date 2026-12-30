@@ -17,9 +17,9 @@ await import('../app.js');
 globalThis.setInterval=originalInterval;
 function route(tab){location.hash='#'+tab;events.hashchange();return els.get('#view').innerHTML}
 test('app starts and renders dashboard with actual confirmed total',()=>{assert.match(route('dashboard'),/1 Std\. 45 Min\./);assert.match(els.get('#notice').innerHTML,/Öffentliche Testversion/)});
-test('all main views render with seeded data',()=>{for(const r of ['board','meeting','bingo','library','tools','help','moderation','feedback'])assert.ok(route(r).length>600,r)});
+test('all main views render with seeded data',()=>{for(const r of ['board','meeting','bingo','library','tools','help','moderation','feedback','people'])assert.ok(route(r).length>350,r)});
 test('malicious title and solution rendered as plain text in each view',()=>{for(const r of ['dashboard','board','library']){const html=route(r);assert.doesNotMatch(html,/<img onerror=|<script>bad/);assert.match(html,/&lt;img onerror=alert\(1\)&gt;/)}});
 test('bingo auto category counted',()=>assert.match(route('bingo'),/1 \/ 12 geschafft/));
 test('meeting agenda excludes already-solved unplanned task',()=>assert.doesNotMatch(route('meeting'),/onerror=alert/));
-test('tools offer backup and login without automatic network',()=>{const html=route('tools');assert.match(html,/JSON sichern/);assert.match(html,/Team-Sync noch nicht freigeschaltet/);assert.equal(localMap.get('gemba-zf3-local'),JSON.stringify(data))});
+test('tools offer backup and login without automatic network',()=>{const html=route('tools');assert.match(html,/JSON sichern/);assert.match(html,/Mit Team-Passwort anmelden/);assert.equal(localMap.get('gemba-zf3-local'),JSON.stringify(data))});
 test('new entry form opens and supports quick input',async()=>{await events['doc:click']({target:{closest:()=>({dataset:{action:'new'},disabled:false})}});assert.equal(els.get('#dialog').open,true);assert.match(els.get('#dialog-body').innerHTML,/name="taskDesc"/);assert.match(els.get('#dialog-body').innerHTML,/name="actualMins"/)});

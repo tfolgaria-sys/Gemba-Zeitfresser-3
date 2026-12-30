@@ -9,7 +9,7 @@
     "gemba_zeitfresser_3": {
       "team": {
         ".read": "auth != null && root.child('gembaZeitfresser3Members').child(auth.uid).val() === true",
-        ".write": "auth != null && root.child('gembaZeitfresser3Members').child(auth.uid).val() === true && newData.exists()",
+        ".write": "auth != null && root.child('gembaZeitfresser3Members').child(auth.uid).val() === true && newData.exists() && newData.child('revision').isNumber() && ((!data.exists() && newData.child('revision').val() === 1) || (data.exists() && newData.child('revision').val() === data.child('revision').val() + 1))",
         ".validate": "newData.hasChildren(['revision', 'data'])",
         "revision": {
           ".validate": "newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
@@ -33,7 +33,16 @@
           },
           "logs": {
             "$index": {
-              ".validate": "newData.hasChildren(['id','taskDesc','status','savedMins','confirmed','archived']) && newData.child('id').isString() && newData.child('id').val().length <= 100 && newData.child('taskDesc').isString() && newData.child('taskDesc').val().length <= 180 && (newData.child('status').val() === 'offen' || newData.child('status').val() === 'arbeit' || newData.child('status').val() === 'geloest') && newData.child('savedMins').isNumber() && newData.child('savedMins').val() >= 0 && newData.child('savedMins').val() <= 1000000 && newData.child('confirmed').isBoolean() && newData.child('archived').isBoolean() && (newData.child('confirmed').val() === false || (newData.child('status').val() === 'geloest' && newData.child('actualMins').isNumber() && newData.child('actualMins').val() >= 0 && newData.child('actualMins').val() <= 1000000)) && newData.child('colleague').isString() && newData.child('colleague').val().length > 0 && newData.child('colleague').val().length <= 100 && (newData.child('decision').val() === 'offen' || newData.child('decision').val() === 'verbessern' || newData.child('decision').val() === 'spaeter' || newData.child('decision').val() === 'lassen')"
+              ".validate": "newData.hasChildren(['id','taskDesc','status','savedMins','confirmed','archived','colleague','decision']) && newData.child('id').isString() && newData.child('id').val().length <= 100 && newData.child('taskDesc').isString() && newData.child('taskDesc').val().length > 0 && newData.child('taskDesc').val().length <= 180 && (newData.child('status').val() === 'offen' || newData.child('status').val() === 'arbeit' || newData.child('status').val() === 'geloest') && newData.child('savedMins').isNumber() && newData.child('savedMins').val() >= 0 && newData.child('savedMins').val() <= 1000000 && newData.child('confirmed').isBoolean() && newData.child('archived').isBoolean() && (newData.child('confirmed').val() === false || (newData.child('status').val() === 'geloest' && newData.child('actualMins').isNumber() && newData.child('actualMins').val() >= 0 && newData.child('actualMins').val() <= 1000000)) && newData.child('colleague').isString() && newData.child('colleague').val().length > 0 && newData.child('colleague').val().length <= 100 && (newData.child('decision').val() === 'offen' || newData.child('decision').val() === 'verbessern' || newData.child('decision').val() === 'spaeter' || newData.child('decision').val() === 'lassen') && (newData.child('decision').val() !== 'lassen' || (newData.child('decisionReason').isString() && newData.child('decisionReason').val().length > 0)) && (newData.child('decision').val() !== 'spaeter' || (newData.child('reviewDate').isString() && newData.child('reviewDate').val().length === 10))",
+              "source": {
+                ".validate": "newData.val() === 'app' || newData.val() === 'nachtrag'"
+              },
+              "participantId": {
+                ".validate": "newData.isString() && newData.val().length <= 100"
+              },
+              "completedOn": {
+                ".validate": "newData.isString() && (newData.val().length === 0 || newData.val().length === 10)"
+              }
             }
           },
           "bingo": {
@@ -68,6 +77,27 @@
         "$other": {
           ".validate": false
         }
+      },
+      "people": {
+        ".read": "auth != null && root.child('gembaZeitfresser3Members').child(auth.uid).val() === true",
+        "$id": {
+          ".write": "auth != null && root.child('gembaZeitfresser3Members').child(auth.uid).val() === true && root.child('gembaZeitfresser3Admins').child(auth.uid).val() === true && newData.exists()",
+          ".validate": "newData.hasChildren(['id','name','site','active']) && newData.child('id').val() === $id && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 100 && newData.child('active').isBoolean() && newData.child('site').isString() && newData.child('site').val().length <= 40",
+          "id": {},
+          "name": {},
+          "site": {},
+          "active": {},
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "gembaZeitfresser3Admins": {
+      ".read": false,
+      ".write": false,
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
       }
     }
   }

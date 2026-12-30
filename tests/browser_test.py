@@ -95,7 +95,26 @@ with sync_playwright() as p:
     page.wait_for_selector('.hero')
     page.screenshot(path='/tmp/gemba-mobile.png',full_page=True)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('.launch-grid [data-action=people]').click()
+    page.locator('[data-action=person-add]').click()
+    page.locator('#person-form [name=name]').fill('Fiktive Kollegin')
+    page.locator('#person-form [name=site]').select_option('Mannheim')
+    page.locator('#person-form button[type=submit]').click()
+    page.get_by_role('button',name='✓ GEMBA nachtragen').click()
+    assert page.locator('#quick-form [name=colleague]').input_value()=='Fiktive Kollegin'
+    page.locator('#quick-form [name=taskDesc]').fill('Externe Verbesserung')
+    page.locator('#quick-form [name=kiSolution]').fill('Ablauf vereinfacht')
+    page.locator('#quick-form button[type=submit]').click()
+    page.get_by_role('button',name='Beiträge ansehen').click()
+    assert page.locator('.item').count()==1
+    assert page.locator('.item').get_by_text('Extern nachgetragen',exact=False).count()==1
+    page.locator('.mobile-dock [data-action=dashboard]').click()
+    page.locator('.launch-grid [data-action=quick-new]').click()
+    page.locator('#quick-form [name=taskDesc]').fill('Mobile Meldung')
+    page.locator('#quick-form [name=colleague]').fill('Fiktives Team')
+    page.locator('#quick-form button[type=submit]').click()
     page.locator('nav [data-view=board]').click()
+    page.locator('[data-action=reset-filters]').click()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
     browser.close()
